@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# Scripts stands for "read page"
+# Script name stands for "read page"
 # Give it a URL, will use wget to download the content
 # (wget follows redirections so it's cool)
 # Hopefuly check that it's HTML
@@ -11,6 +11,8 @@ set -euo pipefail
 
 DEFAULT_EDITOR=nvim
 EDITOR_TO_RUN="${GUI_TEXT_EDITOR:-$DEFAULT_EDITOR}"
+# The curl user agent is refused by some websites
+UA="Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:155.0) Gecko/20100101 Firefox/155.0"
 
 if [[ $# -ne 1 ]]; then
   echo "Usage: $0 <url>" >&2
@@ -23,7 +25,7 @@ tmpfile=$(mktemp /tmp/rp.XXXXXX.html)
 trap 'rm -f "$tmpfile"' EXIT
 
 echo "Fetching..."
-if wget -q -O "$tmpfile" "$url"; then
+if wget -q --user-agent="$UA" -O "$tmpfile" "$url"; then
   mime=$(file --mime-type -b "$tmpfile")
   if [[ "$mime" != "text/html" && "$mime" != "application/xhtml+xml" ]]; then
     echo "Content doesn't seem to be HTML (mime type: $mime)" >&2
