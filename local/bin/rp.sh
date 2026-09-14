@@ -9,7 +9,12 @@
 
 set -euo pipefail
 
-DEFAULT_EDITOR=nvim
+if command -v nvim >/dev/null 2>&1; then
+  DEFAULT_EDITOR="nvim"
+else
+  DEFAULT_EDITOR="vi"
+fi
+
 EDITOR_TO_RUN="${GUI_TEXT_EDITOR:-$DEFAULT_EDITOR}"
 # The curl user agent is refused by some websites
 UA="Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:155.0) Gecko/20100101 Firefox/155.0"
