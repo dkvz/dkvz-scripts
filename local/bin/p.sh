@@ -1,23 +1,23 @@
 #!/bin/bash
 
-# Plays the video file given as argument with mpv 
+# Plays the video file given as argument with mpv
 # or vlc. Supports an option to mute the audio.
 
-# I'm trying out more basic ways to check 
-# CLI argument for the exercise.
-# Getopt or "case" would be better.
+# CLI arguments are parsed with getopts.
 
 usage() {
-  echo "$(basename $0) [-m] <VIDEO_FILE>"
+  echo "$(basename "$0") [-m] [-f] <VIDEO_FILE>"
   echo ""
   echo "Plays provided video file using mpv or vlc"
   echo "Providing the -m argument mutes the audio"
+  echo ""
+  echo "Providing the -f argument plays in the foreground"
+  echo "instead of detaching the player"
 }
 
 MPLAYER=""
-for player in mpv vlc;
-do
-  if type "$player" &> /dev/null; then
+for player in mpv vlc; do
+  if type "$player" &>/dev/null; then
     MPLAYER="$player"
     break
   fi
@@ -29,8 +29,12 @@ if [[ -z $MPLAYER ]]; then
 fi
 
 ARGS=""
-if [[ $1 == "-m" ]]; then
-  case $MPLAYER in
+FOREGROUND=""
+while getopts "mf" opt; do
+  case $opt in
+
+  m)
+    case $MPLAYER in
 
     vlc)
       ARGS="--no-audio"
@@ -40,13 +44,30 @@ if [[ $1 == "-m" ]]; then
       ARGS="--mute=yes"
       ;;
 
-  esac
-  shift
-fi
+    esac
+    ;;
 
+  f)
+    FOREGROUND="yes"
+    ;;
+
+  *)
+    usage
+    exit 1
+    ;;
+
+  esac
+done
+shift $((OPTIND - 1))
+
+# We still need a media file in arg:
 if [[ -z $1 ]]; then
   usage
   exit 1
 fi
 
-"$MPLAYER" $ARGS "$1" > /dev/null 2>&1 & 
+if [[ -n $FOREGROUND ]]; then
+  "$MPLAYER" $ARGS "$1"
+else
+  "$MPLAYER" $ARGS "$1" >/dev/null 2>&1 &
+fi
